@@ -1,0 +1,548 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mouse & Keyboard Tester</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #101827;
+    color: white;
+}
+
+header {
+    text-align: center;
+    padding: 25px;
+    background: #1e293b;
+}
+
+header h1 {
+    color: #38bdf8;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+    padding: 20px;
+}
+
+.card {
+    background: #1e293b;
+    padding: 22px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+}
+
+h2 {
+    color: #38bdf8;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.stat {
+    background: #334155;
+    padding: 15px;
+    text-align: center;
+    border-radius: 10px;
+}
+
+.stat h3 {
+    font-size: 28px;
+    margin: 10px 0;
+}
+
+button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #0284c7;
+    color: white;
+    cursor: pointer;
+    font-size: 15px;
+    margin: 5px;
+}
+
+button:hover {
+    background: #0369a1;
+}
+
+nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px;
+    background: #0f172a;
+}
+
+nav a {
+    display: inline-block;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: #0284c7;
+    color: white;
+    text-decoration: none;
+}
+
+nav a:hover {
+    background: #0369a1;
+}
+
+select {
+    padding: 10px 12px;
+    border: 1px solid #38bdf8;
+    border-radius: 8px;
+    background: #0f172a;
+    color: white;
+    font-size: 15px;
+}
+
+#clickArea {
+    background: #334155;
+    padding: 45px 15px;
+    text-align: center;
+    border-radius: 12px;
+    cursor: pointer;
+    user-select: none;
+}
+
+#clickArea:active {
+    background: #075985;
+}
+
+#typingInput {
+    width: 100%;
+    min-height: 100px;
+    padding: 15px;
+    font-size: 17px;
+    border-radius: 8px;
+    border: 2px solid #38bdf8;
+    background: #0f172a;
+    color: white;
+}
+
+#keyboard {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 5px;
+    margin-top: 15px;
+}
+
+.key {
+    background: #334155;
+    padding: 12px 3px;
+    text-align: center;
+    border-radius: 5px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.key.active {
+    background: #16a34a;
+}
+
+#result {
+    color: #4ade80;
+    font-weight: bold;
+}
+
+@media(max-width:600px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    #keyboard {
+        grid-template-columns: repeat(5, 1fr);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>⌨️ Mouse & Keyboard Tester</h1>
+    <p>Test your mouse, keyboard and typing speed</p>
+</header>
+
+<nav aria-label="Test navigation">
+    <a href="#mouseTest">Click Speed Test</a>
+    <a href="#keyboardTest">Keyboard Test</a>
+    <a href="#typingTest">Typing Speed Test</a>
+</nav>
+
+<div class="container">
+
+<!-- MOUSE TESTER -->
+<div class="card" id="mouseTest">
+    <h2>🖱️ Mouse Click Speed Test</h2>
+
+    <div class="stats">
+        <div class="stat">
+            <p>Total Clicks</p>
+            <h3 id="clicks">0</h3>
+        </div>
+
+        <div class="stat">
+            <p>Click Speed</p>
+            <h3 id="cps">0</h3>
+            <small>CPS</small>
+        </div>
+
+        <div class="stat">
+            <p>Time Left</p>
+            <h3 id="clickTime">10</h3>
+            <small>Seconds</small>
+        </div>
+    </div>
+
+    <br>
+
+    <label for="clickDuration">Test duration: </label>
+    <select id="clickDuration">
+        <option value="1">1 second</option>
+        <option value="5">5 seconds</option>
+        <option value="10" selected>10 seconds</option>
+        <option value="30">30 seconds</option>
+        <option value="60">1 minute</option>
+    </select>
+    <button onclick="resetClickTest()">Reset</button>
+
+    <div id="clickArea">
+        <h2>CLICK HERE TO START!</h2>
+        <p>Your first click starts the test.</p>
+    </div>
+
+    <p id="clickResult"></p>
+    <p>Mouse button: <span id="mouseButton">Waiting...</span></p>
+</div>
+
+<!-- KEYBOARD TESTER -->
+<div class="card" id="keyboardTest">
+    <h2>⌨️ Keyboard Tester</h2>
+    <p>Press any key on your keyboard to test it.</p>
+
+    <div id="keyboard"></div>
+
+    <p>Last pressed key: <strong id="lastKey">None</strong></p>
+    <p>Key code: <strong id="keyCode">None</strong></p>
+</div>
+
+<!-- TYPING SPEED TEST -->
+<div class="card" id="typingTest">
+    <h2>🚀 Typing Speed Test</h2>
+
+    <p id="sampleText"></p>
+
+    <div class="stats">
+        <div class="stat">
+            <p>Typing Speed</p>
+            <h3 id="wpm">0</h3>
+            <small>WPM</small>
+        </div>
+
+        <div class="stat">
+            <p>Accuracy</p>
+            <h3 id="accuracy">100%</h3>
+        </div>
+
+        <div class="stat">
+            <p>Time Left</p>
+            <h3 id="typingTime">30</h3>
+            <small>Seconds</small>
+        </div>
+    </div>
+
+    <br>
+
+    <textarea id="typingInput"
+        placeholder="Click here and start typing..."
+        disabled></textarea>
+
+    <br>
+
+    <label for="typingDuration">Test duration: </label>
+    <select id="typingDuration">
+        <option value="30" selected>30 seconds</option>
+        <option value="60">1 minute</option>
+        <option value="120">2 minutes</option>
+        <option value="300">5 minutes</option>
+    </select>
+    <button onclick="startTyping()">Start Typing Test</button>
+    <button onclick="resetTyping()">Reset</button>
+
+    <p id="result"></p>
+</div>
+
+</div>
+
+<script>
+
+// MOUSE CLICK TEST
+
+let clickCount = 0;
+const clickDuration = document.getElementById("clickDuration");
+let clickSeconds = Number(clickDuration.value);
+let clickTimer = null;
+let clickRunning = false;
+let clickStartTime = 0;
+
+const clickArea = document.getElementById("clickArea");
+
+function startClickTest() {
+    if (clickRunning) return;
+    clearInterval(clickTimer);
+    clickCount = 0;
+    clickSeconds = Number(clickDuration.value);
+    clickRunning = true;
+    clickStartTime = performance.now();
+    document.getElementById("clicks").textContent = 0;
+    document.getElementById("cps").textContent = 0;
+    document.getElementById("clickTime").textContent = clickSeconds;
+    document.getElementById("clickResult").textContent = "";
+    clickArea.innerHTML = "<h2>CLICK HERE!</h2><p>Go!</p>";
+
+    clickTimer = setInterval(() => {
+        clickSeconds--;
+        document.getElementById("clickTime").textContent =
+            clickSeconds;
+
+        if (clickSeconds <= 0) {
+            clearInterval(clickTimer);
+            clickRunning = false;
+
+            document.getElementById("clickResult").textContent =
+                "Final speed: " + (clickCount / Number(clickDuration.value)).toFixed(2) +
+                " clicks per second!";
+        }
+    }, 1000);
+}
+
+clickArea.addEventListener("mousedown", function(event) {
+    if (event.button === 0) {
+        if (!clickRunning) startClickTest();
+        if (clickSeconds <= 0) return;
+
+        clickCount++;
+
+        document.getElementById("clicks").textContent =
+            clickCount;
+
+        const elapsed = (performance.now() - clickStartTime) / 1000;
+        if (elapsed >= 1) {
+            document.getElementById("cps").textContent =
+                (clickCount / elapsed).toFixed(2);
+        }
+    }
+});
+
+document.addEventListener("mousedown", function(event) {
+    const names = ["Left", "Middle", "Right"];
+
+    document.getElementById("mouseButton").textContent =
+        names[event.button] || "Other";
+});
+
+function resetClickTest() {
+    clearInterval(clickTimer);
+    clickRunning = false;
+    clickCount = 0;
+    clickSeconds = Number(clickDuration.value);
+
+    document.getElementById("clicks").textContent = 0;
+    document.getElementById("cps").textContent = 0;
+    document.getElementById("clickTime").textContent = clickSeconds;
+    document.getElementById("clickResult").textContent = "";
+
+    clickArea.innerHTML =
+        "<h2>CLICK HERE TO START!</h2><p>Your first click starts the test.</p>";
+}
+
+clickDuration.addEventListener("change", resetClickTest);
+
+// KEYBOARD TESTER
+
+const keys = [
+    "ESC","1","2","3","4","5","6","7","8","9","0",
+    "Q","W","E","R","T","Y","U","I","O","P",
+    "A","S","D","F","G","H","J","K","L",
+    "Z","X","C","V","B","N","M",
+    "SPACE","ENTER","SHIFT","CTRL","ALT","BACKSPACE"
+];
+
+const keyboard = document.getElementById("keyboard");
+
+keys.forEach(key => {
+    const div = document.createElement("div");
+    div.className = "key";
+    div.id = "key-" + key;
+    div.textContent = key;
+    keyboard.appendChild(div);
+});
+
+document.addEventListener("keydown", function(event) {
+
+    const target = event.target;
+    const isEditable = target.isContentEditable ||
+        target.tagName === "INPUT" || target.tagName === "TEXTAREA";
+    if (event.code === "Space" && !isEditable) {
+        event.preventDefault();
+    }
+
+    const key = event.key.toUpperCase();
+
+    document.getElementById("lastKey").textContent =
+        event.key;
+
+    document.getElementById("keyCode").textContent =
+        event.code;
+
+    const element = document.getElementById(
+        "key-" + (event.code === "Space" ? "SPACE" : key)
+    );
+
+    if (element) {
+        element.classList.add("active");
+    }
+});
+
+document.addEventListener("keyup", function(event) {
+
+    const key = event.key.toUpperCase();
+
+    const element = document.getElementById(
+        "key-" + (event.code === "Space" ? "SPACE" : key)
+    );
+
+    if (element) {
+        element.classList.remove("active");
+    }
+});
+
+// TYPING SPEED TEST
+
+const input = document.getElementById("typingInput");
+const sampleText = document.getElementById("sampleText");
+const typingDuration = document.getElementById("typingDuration");
+const sampleParagraphs = [
+    "A curious fox wandered through the quiet forest, following a narrow trail between tall trees. Sunlight streamed through the leaves while birds called from the branches above.",
+    "Learning a new skill takes patience and practice. Small improvements each day can build confidence, strengthen good habits, and make challenging tasks feel easier over time.",
+    "The little train travelled across green fields and over a stone bridge. At every station, new passengers climbed aboard with stories, plans, and places to discover.",
+    "Fresh bread filled the kitchen with a warm and comforting smell. Outside, rain tapped gently against the window as the family gathered around the table for breakfast.",
+    "Beyond the edge of town, a winding path led to a peaceful lake. The water reflected the clouds, and the breeze carried the soft sound of leaves moving in the trees."
+];
+let sample = "";
+
+let typingSeconds = Number(typingDuration.value);
+let typingTimer = null;
+let typingRunning = false;
+let startTime = 0;
+let previousParagraphIndex = -1;
+
+function startTyping() {
+    resetTyping();
+
+    let paragraphIndex = Math.floor(Math.random() * sampleParagraphs.length);
+    if (sampleParagraphs.length > 1 && paragraphIndex === previousParagraphIndex) {
+        paragraphIndex = (paragraphIndex + 1) % sampleParagraphs.length;
+    }
+    previousParagraphIndex = paragraphIndex;
+    sample = sampleParagraphs[paragraphIndex];
+    sampleText.textContent = sample;
+
+    typingSeconds = Number(typingDuration.value);
+    document.getElementById("typingTime").textContent = typingSeconds;
+    typingRunning = true;
+    input.disabled = false;
+    input.focus();
+
+    startTime = Date.now();
+
+    typingTimer = setInterval(() => {
+        typingSeconds--;
+
+        document.getElementById("typingTime").textContent =
+            typingSeconds;
+
+        updateTypingStats();
+
+        if (typingSeconds <= 0) {
+            finishTyping();
+        }
+    }, 1000);
+}
+
+input.addEventListener("input", updateTypingStats);
+
+function updateTypingStats() {
+
+    if (!typingRunning) return;
+
+    const typed = input.value;
+    const elapsed = Math.max((Date.now() - startTime) / 1000, 1);
+
+    let correct = 0;
+
+    for (let i = 0; i < typed.length; i++) {
+        if (typed[i] === sample[i]) correct++;
+    }
+
+    const accuracy = typed.length
+        ? (correct / typed.length) * 100
+        : 100;
+
+    const words = typed.trim()
+        ? typed.trim().split(/\s+/).length
+        : 0;
+
+    const wpm = Math.round(words / (elapsed / 60));
+
+    document.getElementById("wpm").textContent = wpm;
+
+    document.getElementById("accuracy").textContent =
+        accuracy.toFixed(1) + "%";
+}
+
+function finishTyping() {
+    clearInterval(typingTimer);
+    typingRunning = false;
+    input.disabled = true;
+
+    document.getElementById("result").textContent =
+        "Test completed! Final WPM: " +
+        document.getElementById("wpm").textContent;
+}
+
+function resetTyping() {
+    clearInterval(typingTimer);
+
+    typingSeconds = Number(typingDuration.value);
+    typingRunning = false;
+
+    input.value = "";
+    input.disabled = true;
+
+    document.getElementById("typingTime").textContent = typingSeconds;
+    document.getElementById("wpm").textContent = 0;
+    document.getElementById("accuracy").textContent = "100%";
+    document.getElementById("result").textContent = "";
+}
+
+typingDuration.addEventListener("change", resetTyping);
+
+</script>
+
+</body>
+</html>
